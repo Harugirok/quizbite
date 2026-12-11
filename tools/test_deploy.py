@@ -24,11 +24,17 @@ with TemporaryDirectory() as temp:
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.on('response',lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
             page.goto(url,wait_until='networkidle',timeout=10000)
-            assert page.locator('.tile').count()==26
+            assert page.locator('.tile').count()==30
             links=page.locator('.tile').evaluate_all('(els)=>els.map(e=>e.href)')
             for link in links:
                 page.goto(url);page.locator(f'.tile[href="./{link.rstrip("/").split("/")[-1]}/"]').click();page.wait_for_url(link)
                 assert page.locator('.examples details').count() in (12,24,25,30,35,40,42,46)
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            for slug in ('odd-letter','odd-color','shape-patterns','silhouettes'):
+                page.goto(url+slug+'/')
+                page.locator('[data-mode=category10]').click()
+                assert page.locator('.visual-quiz').count()==1
+                assert page.locator('.visual-quiz').evaluate('(el)=>el.getBoundingClientRect().width>0')
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.goto(url+'flags/')
             page.locator('[data-mode=category10]').click()
@@ -47,5 +53,5 @@ with TemporaryDirectory() as temp:
             page.goto(url);page.locator('#historyBtn').click();assert page.evaluate('readHistory()[0].score')==10
             assert not errors,errors;assert not bad,bad
             browser.close()
-            print('PASS: real HTTP browser navigation (26 categories), flag image, mobile layout, 10 answers, localStorage across reload/navigation, clipboard/fallback share replay; no HTTP or JS errors')
+            print('PASS: real HTTP browser navigation (30 categories), flag image, mobile layout, 10 answers, localStorage across reload/navigation, clipboard/fallback share replay; no HTTP or JS errors')
     finally: server.shutdown()
