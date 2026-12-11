@@ -3,7 +3,7 @@ from pathlib import Path
 import json, argparse, html, urllib.parse
 from xml.sax.saxutils import escape as xml_escape
 ROOT=Path(__file__).resolve().parent.parent
-p=argparse.ArgumentParser(); p.add_argument('--base-url',default='https://harugirok.github.io/quizbite/'); p.add_argument('--mathbite-url',default=''); args=p.parse_args(); base=args.base_url.rstrip('/')+'/'
+p=argparse.ArgumentParser(); p.add_argument('--base-url',default='https://harugirok.github.io/quizbite/'); p.add_argument('--mathbite-url',default='https://mathbite.pages.dev/'); args=p.parse_args(); base=args.base_url.rstrip('/')+'/'
 u=urllib.parse.urlparse(base)
 if u.scheme!='https' or not u.netloc or u.query or u.fragment: p.error('Use the final HTTPS site root, without a query or fragment.')
 data=json.loads((ROOT/'tools/questions.json').read_text()); cats=data['categories']; raw=data['raw']; e=lambda s:html.escape(str(s),quote=True)

@@ -1,3 +1,18 @@
+# DEV_STATUS — Quiz Bite V0.5.1
+
+## 2026-12-11 배포 및 연결
+- V0.5 40개 파일 main 업로드 확인 (6977f8e216beea93c37f2e68d555b345124bb3a3).
+- GitHub Pages 첫 배포 성공: https://github.com/Harugirok/quizbite/actions/runs/48720735460
+- sitemap.xml 15개 주소 및 메인 canonical 확인. 실제 공개 URL 접근은 검사 환경 제한으로 확인하지 못함.
+- mathbite main release-config.json 운영 URL https://mathbite.pages.dev/ 확인. 메인 카드, 전체 15개 HTML 푸터 및 생성기 기본값에 반영. 수학한입 저장소는 읽기만 수행. 실제 두 사이트 접속, 공유 링크/저장/게임 및 검색 등록은 미검증.
+- 변경 검사: 15개 HTML의 기존 비활성 푸터를 동일한 HTTPS 링크로 교체, 메인 카드 활성화, 생성기 기본값 동기화. 데이터 JS와 문제는 변경하지 않음. 최신 커밋의 Pages 재배포 상태는 별도 확인.
+
+## 다음 작업
+- 공개 사이트 직접 접속 및 게임/기록/공유 테스트, 수학한입 링크 동작 확인.
+- Google Search Console URL 접두어 소유권 확인 후 sitemap.xml 제출; 네이버 등록은 호스트 루트 소유권 제약 검토.
+- 사실형 문항 외부 출처 검증 및 방문자 분석.
+
+## 이전 V0.5 기록
 # DEV_STATUS — Quiz Bite V0.5 (배포 준비, 미배포)
 
 ## V0.5 변경 사항
