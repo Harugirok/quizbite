@@ -24,12 +24,13 @@ with TemporaryDirectory() as temp:
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.on('response',lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
             page.goto(url,wait_until='networkidle',timeout=10000)
-            assert page.locator('.tile').count()==14
+            assert page.locator('.tile').count()==20
             links=page.locator('.tile').evaluate_all('(els)=>els.map(e=>e.href)')
             for link in links:
                 page.goto(url);page.locator(f'.tile[href="./{link.rstrip("/").split("/")[-1]}/"]').click();page.wait_for_url(link)
-                assert page.locator('.examples details').count() in (12,24,42,46)
+                assert page.locator('.examples details').count() in (12,24,30,35,40,42,46)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.goto(url+'flags/')
             page.locator('[data-mode=category10]').click()
             assert page.locator('.flag-image').evaluate('(img)=>img.complete && img.naturalWidth>0') or page.locator('.flag-image').evaluate('(img)=>img.decode().then(()=>img.naturalWidth>0)')
             original=page.evaluate('session.list.map(q=>[q.id,q.choices])')
@@ -46,5 +47,5 @@ with TemporaryDirectory() as temp:
             page.goto(url);page.locator('#historyBtn').click();assert page.evaluate('readHistory()[0].score')==10
             assert not errors,errors;assert not bad,bad
             browser.close()
-            print('PASS: real HTTP browser navigation (14 categories), flag image, mobile layout, 10 answers, localStorage across reload/navigation, clipboard/fallback share replay; no HTTP or JS errors')
+            print('PASS: real HTTP browser navigation (20 categories), flag image, mobile layout, 10 answers, localStorage across reload/navigation, clipboard/fallback share replay; no HTTP or JS errors')
     finally: server.shutdown()

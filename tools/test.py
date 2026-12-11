@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 ROOT=Path(__file__).resolve().parent.parent
 D=json.loads((ROOT/'tools/questions.json').read_text()); raw=D['raw']; cats=D['categories']
-slugs=['general-knowledge','science','history','geography','spelling','food','culture','mystery','brain-math','technology','nonsense','initials','detective','flags']
+slugs=['general-knowledge','science','history','geography','spelling','food','culture','mystery','brain-math','technology','nonsense','initials','detective','flags','surprising-facts','animals','space','human-body','capitals','daily-life']
 paths=['']+slugs
 class Page(HTMLParser):
  def __init__(self,html):
@@ -17,8 +17,8 @@ class Page(HTMLParser):
   if a.get('rel')=='canonical':self.canon.append(a['href'])
   for key in ['href','src']:
    if key in a and not urlsplit(a[key]).scheme and not a[key].startswith('#'): self.links.append(a[key])
-expected_counts={'general':46,'science':46,'history':42,'geo':42,'language':42,'food':42,'culture':42,'logic':42,'math':42,'tech':42,'nonsense':12,'initials':24,'cases':24,'flags':12}
-assert len(cats)==14 and {k:len(v) for k,v in raw.items()}==expected_counts
+expected_counts={'general':46,'science':46,'history':42,'geo':42,'language':42,'food':42,'culture':42,'logic':42,'math':42,'tech':42,'nonsense':12,'initials':24,'cases':24,'flags':12,'surprise':30,'animals':35,'space':35,'body':30,'capitals':40,'life':30}
+assert len(cats)==20 and {k:len(v) for k,v in raw.items()}==expected_counts
 old=json.loads((ROOT.parent/'quizbite-v0.3/tools/questions.json').read_text()) if (ROOT.parent/'quizbite-v0.3/tools/questions.json').exists() else None
 if old: assert all(raw[k][:len(v)]==v for k,v in old['raw'].items())
 # Independently verify initials match exactly one option
@@ -28,14 +28,14 @@ for q in raw['initials']:
  clue=q[0].split('] ')[1].split(' —')[0];assert [a for a in q[1:5] if initials(a)==clue]==[q[1]],q
 assert len(D['flag_alt'])==12
 for i in range(1,13):ET.parse(ROOT/f'assets/flags/{i}.svg')
-allq=[q for v in raw.values() for q in v];assert len({q[0] for q in allq})==500
+allq=[q for v in raw.values() for q in v];assert len({q[0] for q in allq})==700
 assert all(len(q)==6 and all(t.strip() for t in q) and len(set(q[1:5]))==4 for q in allq)
 canon=[]
 for slug in paths:
  f=ROOT/slug/'index.html';p=Page(f.read_text());assert p.details==(len(raw[cats[slugs.index(slug)][0]]) if slug else 0);assert len(p.canon)==1;canon+=p.canon
  for link in p.links:
   target=(f.parent/unquote(urlsplit(link).path)).resolve();assert target.exists(),(slug,link)
-assert len(set(canon))==15
+assert len(set(canon))==21
 assert [e.text for e in ET.parse(ROOT/'sitemap.xml').getroot().iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]==canon
 for file in ['app.js','data.js']:subprocess.run(['node','--check',str(ROOT/'assets'/file)],check=True)
 # independently recomputed numerical keys
@@ -51,7 +51,7 @@ for slug in paths:
  with urllib.request.urlopen(url+(slug+'/' if slug else '')) as r: assert r.status==200
 for i in range(1,13):
  with urllib.request.urlopen(url+f'assets/flags/{i}.svg') as r: assert r.status==200 and r.headers.get_content_type()=='image/svg+xml'
-print('PASS: 500 records, 42 math keys, 15 HTML pages/sitemap/link checks/HTTP, JS syntax')
+print('PASS: 700 records, 42 math keys, 21 HTML pages/sitemap/link checks/HTTP, JS syntax')
 if argparse.ArgumentParser().parse_known_args()[1]==['--static-only']:server.shutdown();raise SystemExit
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
   page.evaluate("Object.defineProperty(window,'localStorage',{value:(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})()})")
   for file in ['data.js','app.js']:page.add_script_tag(path=str(root/'assets'/file))
   return page
- page=load();assert page.locator('.tile').count()==14;assert page.locator('.mathbite-card').count()==1;page.close()
+ page=load();assert page.locator('.tile').count()==20;assert page.locator('.mathbite-card').count()==1;page.close()
  for slug,(k,*_) in zip(slugs,cats):
   n=len(raw[k]);page=load(slug);assert page.locator('.examples details').count()==n
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -89,4 +89,4 @@ with sync_playwright() as pw:
  page.evaluate("start('random','','new-seed','2')");assert page.evaluate('session.list.map(q=>[q.id,q.choices])')==new
  page.evaluate("""()=>{start('daily');const a=JSON.stringify(session.list.map(q=>q.id));start('daily');if(a!==JSON.stringify(session.list.map(q=>q.id)))throw Error('daily mismatch');start('endless');answer(session.list[0].choices.findIndex(v=>v!==session.list[0].answer));document.getElementById('next').click();if(!session.finished||session.score!==0)throw Error('endless mismatch');start('time');session.deadline=Date.now()-1;updateTimer();if(!session.finished)throw Error('timer mismatch')}""")
  assert not errors,errors;page.close();page=load();b.close()
-server.shutdown();print('PASS: Chromium injected assets, 500/500 correct-path clicks, 14 quick modes, mock storage, seeded replay, daily/endless/timer, mobile overflow; no page errors')
+server.shutdown();print('PASS: Chromium injected assets, 700/700 correct-path clicks, 20 quick modes, mock storage, seeded replay, daily/endless/timer, mobile overflow; no page errors')
