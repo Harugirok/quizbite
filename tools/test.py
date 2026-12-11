@@ -13,7 +13,7 @@ class Page(HTMLParser):
   super().__init__();self.links=[];self.details=0;self.canon=[];self.feed(html)
  def handle_starttag(self,tag,attrs):
   a=dict(attrs)
-  if tag=='details':self.details+=1
+  if tag=='details' and a.get('class')!='metrics-settings':self.details+=1
   if a.get('rel')=='canonical':self.canon.append(a['href'])
   for key in ['href','src']:
    if key in a and not urlsplit(a[key]).scheme and not a[key].startswith('#'): self.links.append(a[key])
@@ -45,7 +45,7 @@ allq=[q for v in raw.values() for q in v];assert len({q[0] for q in allq})==1000
 assert all(len(q)==6 and all(t.strip() for t in q) and len(set(q[1:5]))==4 for q in allq)
 canon=[]
 for slug in paths:
- f=ROOT/slug/'index.html';p=Page(f.read_text());assert p.details==(len(raw[cats[slugs.index(slug)][0]]) if slug else 0);assert len(p.canon)==1;canon+=p.canon
+ f=ROOT/slug/'index.html';html=f.read_text();assert html.count("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"9ae664900ba949f7a9d7c534afe550fa\"}'></script><!-- End Cloudflare Web Analytics -->")==1,(slug,'Cloudflare snippet');assert html.count('기본 방문 통계 안내 (Cloudflare)')==1,(slug,'privacy notice');p=Page(html);assert p.details==(len(raw[cats[slugs.index(slug)][0]]) if slug else 0);assert len(p.canon)==1;canon+=p.canon
  for link in p.links:
   target=(f.parent/unquote(urlsplit(link).path)).resolve();assert target.exists(),(slug,link)
 assert len(set(canon))==31
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
  def load(slug='',old=False,prev=False):
   page=b.new_page(viewport={'width':390,'height':844});page.on('pageerror',lambda e:errors.append(str(e)))
   root=ROOT.parent/'quizbite-v0.3' if prev else (ROOT if not old else ROOT.parent/'quizbite-v0.2')
-  html=(root/slug/'index.html').read_text(); html=re.sub(r'<script defer src="[^"]+"></script>','',html);html=re.sub(r'<link rel="stylesheet"[^>]+>','',html)
+  html=(root/slug/'index.html').read_text();html=html.replace("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"9ae664900ba949f7a9d7c534afe550fa\"}'></script><!-- End Cloudflare Web Analytics -->",''); html=re.sub(r'<script defer src="[^"]+"></script>','',html);html=re.sub(r'<link rel="stylesheet"[^>]+>','',html)
   page.set_content(html);page.add_style_tag(path=str(root/'assets/style.css'))
   page.evaluate("Object.defineProperty(window,'localStorage',{value:(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})()})")
   for file in ['data.js','visuals.js','app.js']:page.add_script_tag(path=str(root/'assets'/file)) if (root/'assets'/file).exists() else None

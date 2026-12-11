@@ -1,3 +1,12 @@
+# DEV_STATUS — Quiz Bite V0.7C 기본 방문 통계
+
+- 2026-12-12: 운영자가 제공한 Cloudflare Web Analytics JS snippet을 메인 및 30개 분야 HTML의 종료 body 앞에 각각 한 번 삽입. 외부 DNS 변경 없음. Google Analytics의 기존 명시적 동의/철회 및 이벤트 코드는 수정하지 않음.
+- 전체 페이지 하단에 Cloudflare 기본 방문 통계 안내 및 정책 링크 추가. GA 동의와 별도로 기본 통계가 작동한다는 점을 명시. 쿠키 없는 측정이 모든 지역의 개인정보 동의 의무를 면제한다는 의미는 아니며 운영자가 적용 요건을 검토해야 함.
+- tools/build.py 생성기에도 동일 snippet·안내 반영. tools/test.py에서 정적 snippet/안내 검사 추가, 개인정보 details를 문제 수에서 제외, 오프라인 브라우저 테스트에서 외부 beacon 제외.
+- 31개 HTML 각각 원본과 비교하여 위 두 삽입만 발생함을 검사. 기존 1,000문항, 게임 코드, sitemap, 인증 파일 보존. 수학한입 변경 없음.
+- Python 전체 재빌드/브라우저 테스트 미실행. 공개 배포 상태 및 Cloudflare 실제 통계 수신 별도 확인 필요. 광고 차단 등으로 방문 집계 누락 가능.
+
+## 이전 기록
 # DEV_STATUS — Quiz Bite V0.7B analytics
 
 - 2026-12-11: 사용자 제공 GA4 G-59SVYFNFTK 연결. HTTPS와 명시적 동의 후에만 태그 로드. 동의 철회 설정, 수집 안내, 광고 동의 거부, 수동 page_view/quiz_start/quiz_complete/share_click 이벤트, 제한된 캠페인 값 적용. 답안 및 공유 시드를 맞춤 이벤트로 전달하지 않음. 모든 페이지에서 공통 app.js 사용.
