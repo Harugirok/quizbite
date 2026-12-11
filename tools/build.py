@@ -1,0 +1,55 @@
+"""Regenerate static pages after editing questions.json or changing the deployment URL."""
+from pathlib import Path
+import json, argparse, html, urllib.parse
+from xml.sax.saxutils import escape as xml_escape
+ROOT=Path(__file__).resolve().parent.parent
+p=argparse.ArgumentParser(); p.add_argument('--base-url',default='https://harugirok.github.io/quizbite/'); p.add_argument('--mathbite-url',default=''); args=p.parse_args(); base=args.base_url.rstrip('/')+'/'
+u=urllib.parse.urlparse(base)
+if u.scheme!='https' or not u.netloc or u.query or u.fragment: p.error('Use the final HTTPS site root, without a query or fragment.')
+data=json.loads((ROOT/'tools/questions.json').read_text()); cats=data['categories']; raw=data['raw']; e=lambda s:html.escape(str(s),quote=True)
+meta={
+'general':('general-knowledge','일반 상식 퀴즈','체스, 주사위, 음악, 달력 등 일상에서 만나는 다양한 상식 문제에 도전해 보세요.'),
+'science':('science','과학 상식 퀴즈','우주, 인체, 화학, 빛과 소리의 원리를 알아보는 과학 퀴즈입니다.'),
+'history':('history','한국사·세계사 퀴즈','한국사와 세계사의 주요 사건, 인물, 문화유산을 재미있게 복습해 보세요.'),
+'geo':('geography','세계 지리 퀴즈','나라별 수도, 대양, 사막과 지형에 관한 세계 지리 상식을 확인해 보세요.'),
+'language':('spelling','우리말·맞춤법 퀴즈','일상에서 헷갈리기 쉬운 우리말 표현과 맞춤법을 가볍게 점검해 보세요.'),
+'food':('food','음식 상식 퀴즈','식재료와 요리, 음식에 얽힌 흥미로운 지식에 도전해 보세요.'),
+'culture':('culture','문화·예술 퀴즈','음악과 미술 등 다양한 문화·예술 분야의 상식을 확인해 보세요.'),
+'logic':('mystery','논리·추리 퀴즈','주어진 조건을 차근차근 분석하고 논리적인 결론을 찾는 두뇌 문제입니다.'),
+'math':('brain-math','두뇌 수학 퀴즈','수와 계산, 규칙을 이용해 가볍게 머리를 쓰는 수학 퀴즈입니다.'),
+ 'tech':('technology','디지털 상식 퀴즈','컴퓨터와 인터넷 등 디지털 생활에 필요한 기초 지식을 확인해 보세요.')}
+meta.update({'nonsense':('nonsense','넌센스 퀴즈','재미있는 말장난과 엉뚱한 답에 도전해 보세요.'),'initials':('initials','초성 퀴즈','음식, 동물, 물건의 초성과 힌트로 단어를 맞혀 보세요.'),'cases':('detective','사건 추리 퀴즈','짧은 사건의 증거와 알리바이를 살펴보고 범인을 찾아보세요.'),'flags':('flags','세계 국기 맞히기 퀴즈','국기의 색과 모양을 보고 어느 나라인지 맞혀 보세요.')})
+mathurl=urllib.parse.urlparse(args.mathbite_url)
+if args.mathbite_url and (mathurl.scheme!='https' or not mathurl.netloc): p.error('Use a valid HTTPS Math Bite URL.')
+math_footer=f'<a href="{html.escape(args.mathbite_url,quote=True)}">수학한입 (별도 사이트)</a>' if args.mathbite_url else '<span>수학한입 · 연결 준비 중</span>'
+math_card_tag='a' if args.mathbite_url else 'div'
+math_card_attr=f' href="{html.escape(args.mathbite_url,quote=True)}"' if args.mathbite_url else ''
+math_card_status='별도 사이트' if args.mathbite_url else '연결 준비 중'
+flag_alt=data.get('flag_alt',{})
+assert set(meta)==set(raw)=={c[0] for c in cats}
+assert all(len(q)==6 and len(set(q[1:5]))==4 for rows in raw.values() for q in rows)
+total=sum(map(len,raw.values()))
+(ROOT/'assets/data.js').write_text('const categories='+json.dumps(cats,ensure_ascii=False,separators=(',',':'))+';\nconst raw='+json.dumps(raw,ensure_ascii=False,separators=(',',':'))+';\nconst flagAlt='+json.dumps(flag_alt,ensure_ascii=False,separators=(',',':'))+';\n')
+def links(prefix,exclude=''):
+ return ''.join(f'<a href="{prefix}{meta[k][0]}/">{e(meta[k][1])}</a>' for k,*_ in cats if k!=exclude)
+def page(k,content):
+ prefix='../' if k else './'; path=meta[k][0]+'/' if k else ''; url=base+path
+ heading=meta[k][1] if k else '무료 퀴즈 모음'; title=f'{heading} | 퀴즈한입'
+ desc=(meta[k][2]+f' 무료 {len(raw[k])}문제와 정답 해설을 제공합니다.' if k else f'일반 상식, 과학, 역사, 논리 추리 등 {len(cats)}개 분야의 무료 퀴즈 {total}문제. 회원가입 없이 즐기세요.')
+ doc=f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{e(desc)}"><meta name="theme-color" content="#f8f7f3"><title>{e(title)}</title><link rel="canonical" href="{e(url)}"><meta property="og:type" content="website"><meta property="og:site_name" content="퀴즈한입"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{e(url)}"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="{prefix}assets/style.css"><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><script defer src="{prefix}assets/data.js"></script><script defer src="{prefix}assets/app.js"></script></head><body data-cat="{k}" data-home="{prefix}"><header><div class="bar"><a class="brand" id="homeBtn" href="{prefix}"><span class="logo">Q.</span>퀴즈한입</a><nav class="nav" aria-label="메뉴"><a id="allBtn" href="{prefix}#categories">전체 퀴즈</a><button id="historyBtn">나의 기록</button></nav></div></header><main id="app" tabindex="-1">{content}</main><footer>QUIZ BITE · 하루 한입, 지적 즐거움<br>가입 없이 무료로 · 기록은 이 브라우저에만 저장됩니다.<br>{math_footer}</footer></body></html>'''
+ target=ROOT/path/'index.html'; target.parent.mkdir(exist_ok=True); target.write_text(doc+'\n')
+tiles=''.join(f'<a class="tile" href="./{meta[k][0]}/"><span class="symbol" style="color:{c}">{e(s)}</span><strong>{e(n)} 퀴즈</strong><small>{len(raw[k])}문제</small></a>' for k,s,n,c in cats)
+modes=''.join(f'<button class="mode" data-mode="{m}"><span class="symbol">{s}</span><strong>{n}</strong><span class="muted">{d}</span></button>' for m,s,n,d in [('random','⤨','랜덤 퀴즈','다양한 분야 10문제'),('endless','∞','무한 도전',f'틀릴 때까지, 최대 {total}문제'),('time','◷','타임어택','60초 동안 최대한 많이')])
+page('',f'''<section class="hero"><div><div class="eyebrow">DAILY QUIZ · <span id="dailyDate"></span></div><h1>심심할 때,<br>재미있는 한입.</h1><p>매일 새로운 조합의 퀴즈 10문제. 오늘의 점수는?</p><button class="primary" data-mode="daily">오늘의 퀴즈 시작 →</button></div><div class="hero-art" aria-hidden="true">Q.</div></section><div class="section-head"><h2>무료 퀴즈 모음</h2><span class="muted">{total}문제</span></div><section class="grid" id="categories" aria-label="퀴즈 카테고리">{tiles}</section><div class="section-head"><h2>한입 시리즈</h2></div><{math_card_tag} class="mathbite-card"{math_card_attr}><span class="mathbite-symbol" aria-hidden="true">π</span><span><strong>수학한입</strong><small>기초부터 고난도 수학 · 전용 풀이 공간 · {math_card_status}</small></span><span aria-hidden="true">{'↗' if args.mathbite_url else '·'}</span></{math_card_tag}><div class="section-head"><h2>다른 방식으로 도전</h2></div><section class="modes">{modes}</section><noscript><p class="notice">게임을 하려면 JavaScript를 켜 주세요. 카테고리의 문제와 해설은 끄더라도 볼 수 있습니다.</p></noscript>''')
+def flag_image(k,i):
+ if k!='flags':return ''
+ return f'<img class="flag-image" src="../assets/flags/{i}.svg" alt="{e(flag_alt[f"flags-{i}"])}" width="240" loading="lazy">'
+for k,s,n,c in cats:
+ slug,heading,desc=meta[k]; examples=''.join(f'<details><summary>{i}. {e(q[0])}</summary>{flag_image(k,i)}<p>정답: <strong>{e(q[1])}</strong></p><p>{e(q[5])}</p></details>' for i,q in enumerate(raw[k],1))
+ page(k,f'''<nav class="crumb" aria-label="현재 위치"><a href="../">퀴즈한입</a> / {e(heading)}</nav><section class="landing"><div class="eyebrow" style="color:{c}">{e(s)} · CATEGORY QUIZ</div><h1>{e(heading)}</h1><p>{e(desc)}</p><p class="muted">{len(raw[k])}문제 · 무료 · 정답과 해설 제공</p><div class="actions"><button class="primary" data-mode="category10" data-cat="{k}">10문제 가볍게 도전 →</button><button class="ghost" data-mode="category" data-cat="{k}">전체 {len(raw[k])}문제 도전</button></div><noscript><p class="notice">게임을 하려면 JavaScript를 켜 주세요. 아래에서 문제와 해설을 확인할 수 있습니다.</p></noscript></section><section class="examples"><h2>{e(heading)} 문제 모음</h2><p class="muted">문제를 눌러 정답과 해설을 확인하세요. 점수에 도전하려면 위의 퀴즈 시작 버튼을 선택하세요.</p>{examples}</section><section><h2>다른 퀴즈도 즐겨보세요</h2><nav class="related" aria-label="다른 퀴즈">{links('../',k)}</nav></section>''')
+urls=[base]+[base+meta[k][0]+'/' for k,*_ in cats]
+(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{xml_escape(url)}</loc></url>\n' for url in urls)+'</urlset>\n')
+(ROOT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n')
+(ROOT/'.nojekyll').touch()
+(ROOT/'assets/favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5145cd"/><text x="32" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="bold" fill="white">Q.</text></svg>')
+print(f'Generated {len(urls)} pages, {total} questions. Base: {base}')

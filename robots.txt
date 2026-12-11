@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://harugirok.github.io/quizbite/sitemap.xml
