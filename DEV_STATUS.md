@@ -7,6 +7,11 @@
 - mathbite main release-config.json 운영 URL https://mathbite.pages.dev/ 확인. 메인 카드, 전체 15개 HTML 푸터 및 생성기 기본값에 반영. 수학한입 저장소는 읽기만 수행. 실제 두 사이트 접속, 공유 링크/저장/게임 및 검색 등록은 미검증.
 - 변경 검사: 15개 HTML의 기존 비활성 푸터를 동일한 HTTPS 링크로 교체, 메인 카드 활성화, 생성기 기본값 동기화. 데이터 JS와 문제는 변경하지 않음. 최신 커밋의 Pages 재배포 상태는 별도 확인.
 
+## Google Search Console 등록 준비 (2026-12-11)
+- 사용자 제공 HTML 소유권 확인 파일 `google3825b8491fd9dce4.html`을 main 루트에 원문 그대로 추가하고 재조회 일치 확인. 커밋 a1d773d27025124e56a6ff55192e194a8ca48c69.
+- 공개 경로 https://harugirok.github.io/quizbite/google3825b8491fd9dce4.html ; Pages 배포 및 Search Console 확인 버튼은 별도 확인 필요.
+- 소유권 인증 후 sitemap.xml 제출. 기존 문제 데이터 및 수학한입 저장소 변경 없음.
+
 ## 다음 작업
 - 공개 사이트 직접 접속 및 게임/기록/공유 테스트, 수학한입 링크 동작 확인.
 - Google Search Console URL 접두어 소유권 확인 후 sitemap.xml 제출; 네이버 등록은 호스트 루트 소유권 제약 검토.
