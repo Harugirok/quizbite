@@ -20,6 +20,7 @@ meta={
  'tech':('technology','디지털 상식 퀴즈','컴퓨터와 인터넷 등 디지털 생활에 필요한 기초 지식을 확인해 보세요.')}
 meta.update({'nonsense':('nonsense','넌센스 퀴즈','재미있는 말장난과 엉뚱한 답에 도전해 보세요.'),'initials':('initials','초성 퀴즈','음식, 동물, 물건의 초성과 힌트로 단어를 맞혀 보세요.'),'cases':('detective','사건 추리 퀴즈','짧은 사건의 증거와 알리바이를 살펴보고 범인을 찾아보세요.'),'flags':('flags','세계 국기 맞히기 퀴즈','국기의 색과 모양을 보고 어느 나라인지 맞혀 보세요.')})
 meta.update({'surprise':('surprising-facts','반전 상식 퀴즈','평범한 물건과 음식, 자연 속에 숨은 의외의 과학적 사실에 도전하세요.'),'animals':('animals','동물 상식 퀴즈','동물의 생태와 몸의 구조, 생활 방식에 관한 재미있는 문제입니다.'),'space':('space','우주 상식 퀴즈','행성, 달, 별, 은하와 우주 탐사에 관한 상식을 확인해 보세요.'),'body':('human-body','인체 상식 퀴즈','우리 몸의 뼈, 감각기관, 소화와 순환에 관한 기초 상식을 즐겨보세요.'),'capitals':('capitals','세계 수도 맞히기 퀴즈','유럽, 아시아, 아메리카의 나라별 수도를 맞혀 보세요.'),'life':('daily-life','생활 상식 퀴즈','가전제품, 생활 속 과학, 소비와 디지털 생활에 관한 문제를 풀어보세요.')})
+meta.update({'idioms':('idioms','사자성어 퀴즈','일상과 대화에서 쓰이는 사자성어의 뜻을 맞혀 보세요.'),'proverbs':('proverbs','속담 퀴즈','친숙한 우리말 속담에 담긴 의미를 알아보는 퀴즈입니다.'),'foodinitials':('food-initials','음식 초성 퀴즈','음식 이름의 초성과 설명을 보고 메뉴를 맞혀 보세요.'),'hard':('hard-trivia','고난도 상식 퀴즈','과학, 역사, 문화, 경제 등 한 단계 더 어려운 상식에 도전하세요.'),'culprit':('culprit','범인 찾기 퀴즈','가상의 사건 기록과 용의자 진술을 분석하고 가능한 결론을 찾아보세요.'),'patterns':('patterns','규칙 찾기 퀴즈','숫자 배열의 규칙을 찾아 다음 수를 맞혀 보세요.')})
 mathurl=urllib.parse.urlparse(args.mathbite_url)
 if args.mathbite_url and (mathurl.scheme!='https' or not mathurl.netloc): p.error('Use a valid HTTPS Math Bite URL.')
 math_footer=f'<a href="{html.escape(args.mathbite_url,quote=True)}">수학한입 (별도 사이트)</a>' if args.mathbite_url else '<span>수학한입 · 연결 준비 중</span>'
