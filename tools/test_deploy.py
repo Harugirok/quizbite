@@ -28,7 +28,7 @@ with TemporaryDirectory() as temp:
             links=page.locator('.tile').evaluate_all('(els)=>els.map(e=>e.href)')
             for link in links:
                 page.goto(url);page.locator(f'.tile[href="./{link.rstrip("/").split("/")[-1]}/"]').click();page.wait_for_url(link)
-                assert page.locator('.examples details').count() in (12,30)
+                assert page.locator('.examples details').count() in (12,24,42,46)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('[data-mode=category10]').click()
             assert page.locator('.flag-image').evaluate('(img)=>img.complete && img.naturalWidth>0') or page.locator('.flag-image').evaluate('(img)=>img.decode().then(()=>img.naturalWidth>0)')
