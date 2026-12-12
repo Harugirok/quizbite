@@ -22,5 +22,14 @@
 6. 실제 유입·완료율 확인, 문제 오류 수정.
 7. 검색 노출/클릭·채널별 방문·도전 시작/완료·재방문 검토. 데이터 부족 시 결론 보류.
 
-## 계측 계획 (미설치)
+## 초기 계측 계획 (V0.7A 당시, 이후 설치됨)
 GA4 측정 ID 제공 및 개인정보 안내/동의 검토 후 page_view, quiz_start, quiz_complete, share_click, category 선택. 답안·필기·개인식별 정보 전송 금지. Search Console 검색 노출과 클릭은 별도 지표. 첫 7일 100명은 실험 목표이지 예상이나 보장이 아님.
+
+## V0.7D 운영용 첫 홍보 소재 (2026-12-12)
+현재 공개 URL 기준, 실제 게시 전 링크·모바일 화면·답안 검증. 운영자임을 밝히고 게시판 규칙 준수. 게시하지 않았음.
+
+- 네이버 블로그 제목: 직접 만든 무료 퀴즈 사이트, 퀴즈한입 1,000문제. 본문: 제가 만든 퀴즈한입은 가입 없이 상식, 초성, 관찰력 등 30개 분야를 즐길 수 있는 무료 사이트입니다. 오늘의 퀴즈 10문제로 가볍게 도전하고 정답 해설도 확인해 보세요. https://harugirok.github.io/quizbite/?utm_source=naver_blog&utm_medium=organic_social&utm_campaign=launch
+- Threads: 8+2×5의 답은? ① 18 ② 50. 정답 18, 곱셈을 먼저 계산합니다. 더 풀어보기: https://harugirok.github.io/quizbite/brain-math/?utm_source=threads&utm_medium=organic_social&utm_campaign=launch
+- 릴스 대본: 0~3초 '5초 안에 다른 글자 찾기!' / 3~8초 퀴즈한입 실제 화면으로 도전 / 8~11초 실제 정답 공개 / 11~15초 '40개 관찰력 문제, 무료로 도전'. 링크: https://harugirok.github.io/quizbite/odd-letter/?utm_source=instagram&utm_medium=organic_social&utm_campaign=launch (실제 화면 녹화 및 답 검증 후 게시).
+
+GA4 설치 및 동의 기반 측정, Cloudflare 기본 통계 적용은 V0.7B/C에서 구현됨. 실제 데이터 수신은 미확인. 호스팅 이전 시 홍보 URL도 변경. 광고 클릭 유도 금지.

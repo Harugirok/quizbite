@@ -1,3 +1,13 @@
+# DEV_STATUS — Quiz Bite V0.7D 광고 심사 준비 (2026-12-12)
+
+- 개발 브랜치에서만 작업. V0.7C main 793e52a 기반. 메인 푸터에 소개·개인정보·문의 3개 독립 정적 페이지 링크와 생성기 동일 변경. 카테고리 페이지는 기존 상태 유지(홈을 통해 접근). 신규 문서는 noindex이며 광고·통계·퀴즈 스크립트 미포함. sitemap의 기존 31개 URL 유지.
+- 개인정보 초안은 실제 app.js의 브라우저 기록, GA 동의/철회·광고 비개인화 설정, Cloudflare 기본 측정과 현재 호스팅을 구분. 운영자 확인 전 초안이며 보유기간, 이전 국가·수탁자, 어린이 및 동의 요건, 실제 대시보드, 이메일 수신 확인 미완료. 광고 태그·ads.txt·광고 ID 추가 없음.
+- 정적 변경 전후 비교: 메인 기존 HTML은 안내 링크 삽입 외 동일. 신규 3페이지에 noindex, 스크립트 없음, 상호 링크 확인. 기존 데이터/게임 JS/검색 인증/사이트맵 미변경. test.py에 안내 페이지 링크·noindex·HTTP 검증 추가. 전체 Python/Playwright 및 실환경 테스트는 아직 실행하지 않음.
+- 수학한입 main 7b70dc4의 V6.3A 기록/설정 확인: GA 동의 기반 설치, AdSense 소유권 확인 설정 존재, 광고 게시자 설정 비어 있음. 중복 작업 방지 위해 수학한입 수정하지 않음. 실제 AdSense/GA/Search Console 계정 상태 미확인.
+- 다음: 정적·브라우저 회귀 실행, 운영자 정책 확정, Cloudflare Pages 이전 시 최종 HTTPS 주소·canonical·robots·sitemap 재생성, 새 주소의 Search Console/AdSense 확인, 기존 링크 이전·통계 중복 방지 및 실수신 검증. 품질 검수 미완료. 광고는 승인 전 OFF. 메인 병합/배포 별도 승인 필요.
+- 참고: https://support.google.com/publisherpolicies/answer/10437794 / https://support.google.com/adsense/answer/7299563 / https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features
+
+## 이전 기록
 # DEV_STATUS — Quiz Bite V0.7C 기본 방문 통계
 
 - 2026-12-12: 운영자가 제공한 Cloudflare Web Analytics JS snippet을 메인 및 30개 분야 HTML의 종료 body 앞에 각각 한 번 삽입. 외부 DNS 변경 없음. Google Analytics의 기존 명시적 동의/철회 및 이벤트 코드는 수정하지 않음.

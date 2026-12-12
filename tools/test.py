@@ -48,6 +48,16 @@ for slug in paths:
  f=ROOT/slug/'index.html';html=f.read_text();assert html.count("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"9ae664900ba949f7a9d7c534afe550fa\"}'></script><!-- End Cloudflare Web Analytics -->")==1,(slug,'Cloudflare snippet');assert html.count('기본 방문 통계 안내 (Cloudflare)')==1,(slug,'privacy notice');p=Page(html);assert p.details==(len(raw[cats[slugs.index(slug)][0]]) if slug else 0);assert len(p.canon)==1;canon+=p.canon
  for link in p.links:
   target=(f.parent/unquote(urlsplit(link).path)).resolve();assert target.exists(),(slug,link)
+# Draft service pages: links from home, no tags or quiz scripts, no indexing before review.
+home=(ROOT/'index.html').read_text()
+for slug in ['about','privacy','contact']:
+ f=ROOT/slug/'index.html'; content=f.read_text()
+ assert f'href="./{slug}/"' in home
+ assert '<meta name="robots" content="noindex,follow">' in content
+ assert '<script' not in content.lower()
+ assert '<h1>' in content and 'href="../"' in content
+ for link in Page(content).links:
+  assert (f.parent/unquote(urlsplit(link).path)).resolve().exists(),(slug,link)
 assert len(set(canon))==31
 assert [e.text for e in ET.parse(ROOT/'sitemap.xml').getroot().iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]==canon
 for file in ['app.js','data.js','visuals.js']:subprocess.run(['node','--check',str(ROOT/'assets'/file)],check=True)
@@ -60,7 +70,7 @@ assert [q[1] for q in raw['math']]==expected
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/'
-for slug in paths:
+for slug in paths+['about','privacy','contact']:
  with urllib.request.urlopen(url+(slug+'/' if slug else '')) as r: assert r.status==200
 for i in range(1,13):
  with urllib.request.urlopen(url+f'assets/flags/{i}.svg') as r: assert r.status==200 and r.headers.get_content_type()=='image/svg+xml'
