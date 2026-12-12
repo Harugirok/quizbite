@@ -40,7 +40,10 @@ for slug in slugs:
     if slug not in ('about','privacy','contact'):
         assert m.canonical==m.og==[SITE+path],path
     assert b'beacon.min.js' not in b
-for path in ('tools/questions.json','DEV_STATUS.md','GROWTH_PLAN.md','wrangler.jsonc','google3825b8491fd9dce4.html','sitemap.xml','ads.txt','not-a-real-page','_headers'):
+code,h,body=request('google3825b8491fd9dce4.html')
+assert code==200 and body.decode('utf-8').strip()=='google-site-verification: google3825b8491fd9dce4.html'
+assert b'<meta name="naver-site-verification" content="2985dd429b5feb231497ced4e55ab0e7adc45136">' in request('')[2]
+for path in ('tools/questions.json','DEV_STATUS.md','GROWTH_PLAN.md','wrangler.jsonc','sitemap.xml','ads.txt','not-a-real-page','_headers'):
     assert request(path)[0]==404,path
 for path in ('assets/app.js','assets/data.js','assets/visuals.js','assets/style.css','assets/favicon.svg','assets/flags/1.svg','robots.txt'):
     assert request(path)[0]==200,path

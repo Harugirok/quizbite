@@ -1,3 +1,6 @@
+# Ownership verification (2026-12-12)
+- Owner provided Naver meta tag and Google HTML verification file for new Workers URL. Uploaded Google content matches existing repository file; explicitly allowlist that exact file in Workers package, and place Naver tag on homepage. Local HTTP tests check both. Preserve noindex, analytics off, public release gate and existing game files. Active Workers development branch may auto-deploy on push; dashboard result and external verification remain unconfirmed. Main unchanged.
+
 # V0.7H Naver verification staging (2026-12-12)
 - Owner supplied new Workers Naver HTML verification token; stored in release-review.json on isolated release branch only. Google new URL-prefix property not shown in owner's screenshot, Google token pending. No production deploy, policy approval flags unchanged, no indexability change. Owner must verify after deployment.
 

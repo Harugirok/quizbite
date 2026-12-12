@@ -50,6 +50,10 @@ def main():
         urls=[x.text for x in ET.parse(work/'sitemap.xml').iter(NS+'loc')]
         assert len(urls)==len(set(urls))==31
         package=Path(temp)/'dist';package.mkdir()
+        # Only the exact owner-supplied verification file, not arbitrary source files.
+        verification=ROOT/'google3825b8491fd9dce4.html'
+        assert verification.read_text(encoding='utf-8').strip()=='google-site-verification: google3825b8491fd9dce4.html'
+        shutil.copy2(verification,package/verification.name)
         for url in urls:
             assert url.startswith(BASE)
             slug=url[len(BASE):].strip('/')
@@ -85,7 +89,7 @@ def main():
                 target=(f.parent/unquote(urlsplit(link).path)).resolve()
                 assert target.is_relative_to(package.resolve()) and target.exists(),(str(f),link)
         assert len(list(package.rglob('index.html')))==34
-        assert not any((package/x).exists() for x in ('tools','DEV_STATUS.md','GROWTH_PLAN.md','ads.txt','google3825b8491fd9dce4.html'))
+        assert not any((package/x).exists() for x in ('tools','DEV_STATUS.md','GROWTH_PLAN.md','ads.txt'))
         for name in ('data.js','visuals.js'):
             assert (package/'assets'/name).read_bytes()==(ROOT/'assets'/name).read_bytes(),name
         # Source questions and app gameplay remain unchanged; only analytics guard differs in package.

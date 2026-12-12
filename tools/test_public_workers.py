@@ -12,6 +12,7 @@ with tempfile.TemporaryDirectory() as tmp:
     root=pathlib.Path(tmp)/'repo';root.mkdir()
     for name in ('tools','assets','about','privacy','contact','workers'):
         shutil.copytree(ROOT/name,root/name)
+    shutil.copy2(ROOT/'google3825b8491fd9dce4.html',root/'google3825b8491fd9dce4.html')
     cfg=root/'workers/release-review.json'
     review=json.loads(cfg.read_text(encoding='utf-8'))
     assert review['policy_reviewed'] is False, 'Remove synthetic review test when final review is approved'
@@ -30,6 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert urls[0]==SITE
     assert (dist/'robots.txt').read_text(encoding='utf-8')=='User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n'
     assert not (dist/'_headers').exists()
+    assert (dist/'google3825b8491fd9dce4.html').read_text(encoding='utf-8').strip()=='google-site-verification: google3825b8491fd9dce4.html'
     for url in urls:
         assert url.startswith(SITE)
         f=dist/url[len(SITE):]/'index.html'
