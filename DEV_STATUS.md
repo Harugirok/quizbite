@@ -1,3 +1,6 @@
+# Ownership verification (2026-12-12)
+- Owner provided Naver meta tag and Google HTML verification file for new Workers URL. Uploaded Google content matches existing repository file; explicitly allowlist that exact file in Workers package, and place Naver tag on homepage. Local HTTP tests check both. Preserve noindex, analytics off, public release gate and existing game files. Active Workers development branch may auto-deploy on push; dashboard result and external verification remain unconfirmed. Main unchanged.
+
 # V0.7G CI correction (2026-12-12)
 - Run 48955943885: static, preview, migration package, 1000/1000 browser regression passed. Final Wrangler smoke step stopped before launch because preview build already created dist. Use preview-test instead; dist remains reserved for Workers HTTP smoke. No runtime or site asset changes. Owner reports Cloudflare settings changed; actual deployment and new CI results not yet confirmed. Candidate remains noindex, analytics off; public release blocked until final policy review. Main unchanged.
 

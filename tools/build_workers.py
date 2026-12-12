@@ -43,6 +43,10 @@ def main():
         urls=[x.text for x in ET.parse(work/'sitemap.xml').iter(NS+'loc')]
         assert len(urls)==len(set(urls))==31
         package=Path(temp)/'dist';package.mkdir()
+        # Only the exact owner-supplied verification file, not arbitrary source files.
+        verification=ROOT/'google3825b8491fd9dce4.html'
+        assert verification.read_text(encoding='utf-8').strip()=='google-site-verification: google3825b8491fd9dce4.html'
+        shutil.copy2(verification,package/verification.name)
         for url in urls:
             assert url.startswith(BASE)
             slug=url[len(BASE):].strip('/')
@@ -51,6 +55,7 @@ def main():
             # Do not reuse old-host analytics tokens or claim measurement before account checks.
             s,n=re.subn(r'<!-- Cloudflare Web Analytics -->.*?<!-- End Cloudflare Web Analytics -->','',s,flags=re.S);assert n==1
             s,n=re.subn(r'<details class="metrics-settings"><summary>기본 방문 통계 안내 \(Cloudflare\)</summary>.*?</details>','<p>신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.</p>',s,flags=re.S);assert n==1
+            if not slug:s=s.replace('<head>','<head><meta name="naver-site-verification" content="2985dd429b5feb231497ced4e55ab0e7adc45136">',1)
             if not a.public:s=s.replace('<head>','<head><meta name="robots" content="noindex,follow">',1)
             pg=Page(s);assert pg.canonical==pg.og==[url]
             assert pg.robots==([] if a.public else ['noindex,follow'])
@@ -82,7 +87,7 @@ def main():
                 target=(f.parent/unquote(urlsplit(link).path)).resolve()
                 assert target.is_relative_to(package.resolve()) and target.exists(),(str(f),link)
         assert len(list(package.rglob('index.html')))==34
-        assert not any((package/x).exists() for x in ('tools','DEV_STATUS.md','GROWTH_PLAN.md','ads.txt','google3825b8491fd9dce4.html'))
+        assert not any((package/x).exists() for x in ('tools','DEV_STATUS.md','GROWTH_PLAN.md','ads.txt'))
         for name in ('data.js','visuals.js'):
             assert (package/'assets'/name).read_bytes()==(ROOT/'assets'/name).read_bytes(),name
         # Source questions and app gameplay remain unchanged; only analytics guard differs in package.
