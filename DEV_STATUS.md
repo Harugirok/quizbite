@@ -1,3 +1,6 @@
+# V0.8A growth readiness (2026-12-12)
+- Owner reports new-host Google/Naver sitemaps submitted successfully; actual indexing pending. Search-only deployment CI 48977854836 succeeded. Isolated growth branch adds manual Cloudflare Web Analytics option gated by full policy review, explicit flag, actual site token and policy wording; default off. Adds optional AdSense ownership meta only, no ad script or ads.txt. Synthetic tests use temporary fixtures, never deployed. Actual site token/AdSense eligibility and review pending. Existing production branches unchanged. Quiz already links to Math Bite; Math Bite reverse link separate candidate.
+
 # V0.7I search-only deployment retry (2026-12-12)
 - Owner reports applying Cloudflare production branch/build settings, but live sitemap returned HTTP 404. Prior CI 48974645024 succeeded; source search-only builder writes sitemap and robots, while default candidate intentionally omits sitemap. External live fetch unavailable; cause not confirmed. This documentation-only push to release/v0.7h-search-readiness requests a new build under the updated Cloudflare settings. Verify active deployment and build log (indexable=True), sitemap and robots before submitting to search engines. Existing main/development branches and runtime assets unchanged. Analytics/ads remain off; outstanding privacy review remains open.
 

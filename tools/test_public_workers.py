@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory() as tmp:
     cmd=[sys.executable,str(root/'tools/build_workers.py'),'--search-only']
     r=subprocess.run(cmd,capture_output=True,text=True)
     assert r.returncode!=0 and 'explicit operator acknowledgement' in r.stderr
+    denied=subprocess.run(cmd+['--accept-pending-privacy-review','--enable-web-analytics'],capture_output=True,text=True)
+    assert denied.returncode!=0 and 'Analytics requires full reviewed release' in denied.stderr
     subprocess.run(cmd+['--accept-pending-privacy-review'],check=True)
     dist=root/'dist'
     urls=[e.text for e in ET.parse(dist/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
@@ -89,3 +91,31 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not any((dist/x).exists() for x in ('workers','tools','ads.txt'))
     assert "https=false" in (dist/'assets/app.js').read_text(encoding='utf-8')
 print('PASS: synthetic public build only; 31 sitemap URLs, no global noindex, canonical/OG, exact existing ownership tags, analytics off; fixture discarded')
+
+# Synthetic reviewed analytics build and ownership-only AdSense fixture. Never deployed.
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp)/'repo';root.mkdir()
+    for name in ('tools','assets','about','privacy','contact','workers'):
+        shutil.copytree(ROOT/name,root/name)
+    shutil.copy2(ROOT/'google3825b8491fd9dce4.html',root/'google3825b8491fd9dce4.html')
+    cfg=root/'workers/release-review.json';review=json.loads(cfg.read_text())
+    for k,v in review.items():
+        if isinstance(v,bool):review[k]=True
+    cfg.write_text(json.dumps(review))
+    g=root/'workers/growth-config.json';metrics=json.loads(g.read_text())
+    metrics.update(cloudflare_web_analytics_token='a'*32,analytics_reviewed=True,adsense_verification_id='ca-pub-1234567890123456')
+    g.write_text(json.dumps(metrics))
+    policy=root/'workers/privacy.html'
+    policy.write_text('<!doctype html><html><head><meta name="robots" content="noindex,follow"></head><body>TEST FIXTURE Cloudflare Web Analytics 수집을 사용합니다</body></html>',encoding='utf-8')
+    cmd=[sys.executable,str(root/'tools/build_workers.py'),'--public','--policy-reviewed']
+    subprocess.run(cmd+['--enable-web-analytics'],check=True)
+    d=root/'dist'
+    files=list(d.rglob('index.html'));assert len(files)==34
+    for f in files:
+        s=f.read_text(encoding='utf-8')
+        assert s.count('beacon.min.js')==(0 if f.parent.name in ('about','privacy','contact') else 1)
+        assert 'pagead2.googlesyndication.com' not in s
+        assert ('google-adsense-account' in s)==(f==d/'index.html')
+    assert not (d/'ads.txt').exists()
+    assert "https=false" in (d/'assets/app.js').read_text()
+print('PASS: reviewed analytics fixture, ownership-only AdSense, no ad serving, GA off')

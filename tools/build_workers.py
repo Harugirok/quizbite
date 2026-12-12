@@ -28,6 +28,7 @@ def main():
     modes.add_argument('--search-only',action='store_true',help='Index existing anonymous quiz only; no analytics or ads; policy review remains open')
     p.add_argument('--policy-reviewed',action='store_true')
     p.add_argument('--accept-pending-privacy-review',action='store_true',help='Operator acknowledges unresolved provider terms; not legal approval')
+    p.add_argument('--enable-web-analytics',action='store_true',help='Reviewed Cloudflare Web Analytics manual tag only')
     a=p.parse_args()
     dest=(ROOT/a.output).resolve()
     if dest.exists() or dest.parent!=ROOT:p.error('Output must be a new direct child of repository')
@@ -39,12 +40,19 @@ def main():
     if a.search_only and (not a.accept_pending_privacy_review or not review.get('email_and_retention_confirmed') is True):
         p.error('Search-only release requires explicit operator acknowledgement and agreed inquiry retention')
     if a.accept_pending_privacy_review and not a.search_only:p.error('Acknowledgement is only for search-only mode')
+    metrics=json.loads((ROOT/'workers/growth-config.json').read_text(encoding='utf-8'))
+    token=metrics['cloudflare_web_analytics_token']; ads=metrics['adsense_verification_id']
+    if token and not re.fullmatch(r'[a-fA-F0-9]{32}',token):p.error('Invalid Web Analytics site token')
+    if ads and not re.fullmatch(r'ca-pub-[0-9]{16}',ads):p.error('Invalid AdSense verification ID')
+    if a.enable_web_analytics and (not a.public or metrics['analytics_reviewed'] is not True or not token or 'Cloudflare Web Analytics 수집을 사용합니다' not in policy):
+        p.error('Analytics requires full reviewed release, site token and updated policy')
     indexable=a.public or a.search_only
     tags=[]
     for key in ('google_site_verification','naver_site_verification'):
         token=review[key]
         if not isinstance(token,str) or (token and not re.fullmatch(r'[A-Za-z0-9_-]{8,200}',token)):p.error('Invalid verification token: '+key)
         if token:tags.append('<meta name="'+key.replace('_','-')+'" content="'+token+'">')
+    if ads:tags.append('<meta name="google-adsense-account" content="'+ads+'">')
     with tempfile.TemporaryDirectory() as temp:
         work=Path(temp)/'source';work.mkdir();(work/'tools').mkdir();(work/'assets').mkdir()
         for name in ('build.py','questions.json','visuals.json','test.py'):
@@ -69,6 +77,11 @@ def main():
             # Do not reuse old-host analytics tokens or claim measurement before account checks.
             s,n=re.subn(r'<!-- Cloudflare Web Analytics -->.*?<!-- End Cloudflare Web Analytics -->','',s,flags=re.S);assert n==1
             s,n=re.subn(r'<details class="metrics-settings"><summary>기본 방문 통계 안내 \(Cloudflare\)</summary>.*?</details>','<p>신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.</p>',s,flags=re.S);assert n==1
+            if a.enable_web_analytics:
+                s=s.replace('신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.','Cloudflare Web Analytics 수집을 사용합니다. 자세한 내용은 개인정보 처리 안내를 확인하세요.')
+                snippet='<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"'+token+'"}\'></script>'
+                assert s.count('</body>')==1
+                s=s.replace('</body>',snippet+'</body>',1)
             if not slug:s=s.replace('<head>','<head>'+''.join(tags),1)
             if not indexable:s=s.replace('<head>','<head><meta name="robots" content="noindex,follow">',1)
             pg=Page(s);assert pg.canonical==pg.og==[url]
@@ -91,7 +104,8 @@ def main():
             (package/'_headers').write_text('/*\n  X-Robots-Tag: noindex, follow\n',encoding='utf-8')
         # Validate relative navigation, assets, exact route inventory and absence of development files.
         for f in package.rglob('index.html'):
-            s=f.read_text(encoding='utf-8');assert 'beacon.min.js' not in s
+            s=f.read_text(encoding='utf-8');assert s.count('beacon.min.js')==(1 if a.enable_web_analytics and str(f.parent.relative_to(package)) not in INFO else 0)
+            assert 'pagead2.googlesyndication.com' not in s
             for link in Page(s).links:
                 target=(f.parent/unquote(urlsplit(link).path)).resolve()
                 assert target.is_relative_to(package.resolve()) and target.exists(),(str(f),link)
@@ -102,5 +116,5 @@ def main():
         # Source questions and app gameplay remain unchanged; only analytics guard differs in package.
         assert app.read_text(encoding='utf-8').replace('https=false',marker,1)==js
         shutil.copytree(package,dest)
-    print('PASS: Workers 34 pages, canonical/OG new root, links/assets, unchanged data, analytics off; indexable='+str(indexable))
+    print('PASS: Workers 34 pages, canonical/OG new root, links/assets, unchanged data, GA/ads off; indexable='+str(indexable))
 if __name__=='__main__':main()
