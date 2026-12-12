@@ -1,3 +1,8 @@
+# V0.7F Workers migration candidate (2026-12-12)
+- Owner confirmed target Workers site opens. Main remains untouched. Isolated Workers build allowlists 34 pages and public assets, sets 31 quiz canonical/OG URLs to new hostname, omits old verification file/ads/developer files, disables analytics pending account-side verification. Draft mode noindex and no published sitemap. Public mode fails closed until approved privacy policy and explicit flag; then generates new sitemap/robots. Wrangler static-only config added. No actual deployment or change to Math Bite link yet.
+- Previous UI CI 48954938508 failed because contrast test regex was double escaped, not because of CSS change. Corrected test, portable Chromium path, added migration build test and public gate check. Current CI pending. Existing question data and gameplay code preserved.
+- Next: check CI, final privacy policy and actual dashboard analytics settings; deploy only after owner approval; confirm live assets, links, SEO, ownership; decide legacy redirect and Math Bite linking after new site verified. No ads enabled.
+
 # V0.7F UI hotfix candidate (2026-12-12)
 - User confirmed Workers URL opens, but home share button appeared blank. Cause: hero white text inherited by ghost button on white paper background. Explicit var(--ink) for page-share ghost button, preserving behavior. Added mobile/desktop home/category browser contrast and visibility regression. No game JS, question data, URL, analytics or production branch changes. CI result pending. Workers production packaging and SEO migration remain separate tasks; no release or deployment performed here.
 

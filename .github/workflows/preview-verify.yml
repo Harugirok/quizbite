@@ -21,6 +21,14 @@ jobs:
         run: python tools/test.py --static-only
       - name: Build isolated preview
         run: python tools/build_preview.py --site-url https://quizbite.example.invalid/
+      - name: Build Workers migration candidate
+        run: |
+          python tools/build_workers.py --output workers-test
+          test -f workers-test/_headers
+          test ! -f workers-test/sitemap.xml
+          if python tools/build_workers.py --public --policy-reviewed --output public-test; then
+            echo "Unexpected public build while policy draft remains"; exit 1
+          fi
       - name: Install browser test dependencies
         run: |
           python -m pip install playwright

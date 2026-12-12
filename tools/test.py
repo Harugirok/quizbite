@@ -78,7 +78,7 @@ print('PASS: 1000 records, 42 math keys, 31 HTML pages/sitemap/link checks/HTTP,
 if argparse.ArgumentParser().parse_known_args()[1]==['--static-only']:server.shutdown();raise SystemExit
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']); errors=[]
+ b=pw.chromium.launch(**({'executable_path':'/usr/bin/chromium'} if Path('/usr/bin/chromium').exists() else {}),args=['--no-sandbox']); errors=[]
  def load(slug='',old=False,prev=False):
   page=b.new_page(viewport={'width':390,'height':844});page.on('pageerror',lambda e:errors.append(str(e)))
   root=ROOT.parent/'quizbite-v0.3' if prev else (ROOT if not old else ROOT.parent/'quizbite-v0.2')
@@ -96,7 +96,7 @@ with sync_playwright() as pw:
    assert share.count()==1 and share.is_visible()
    contrast=share.evaluate(r"""el=>{
     const s=getComputedStyle(el);
-    const lum=c=>{const v=c.match(/\\d+(?:\\.\\d+)?/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+    const lum=c=>{const v=c.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
     const a=lum(s.color),b=lum(s.backgroundColor);
     return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
    }""")
