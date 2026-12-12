@@ -1,3 +1,6 @@
+# V0.7G CI correction (2026-12-12)
+- Run 48955943885: static, preview, migration package, 1000/1000 browser regression passed. Final Wrangler smoke step stopped before launch because preview build already created dist. Use preview-test instead; dist remains reserved for Workers HTTP smoke. No runtime or site asset changes. Owner reports Cloudflare settings changed; actual deployment and new CI results not yet confirmed. Candidate remains noindex, analytics off; public release blocked until final policy review. Main unchanged.
+
 # V0.7G final verification candidate (2026-12-12)
 - Confirmed V0.7F CI 48955442281 completed successfully, including corrected contrast test and migration build. Added a local Wrangler HTTP and real Playwright smoke suite for all 34 routes, noindex response headers, new canonical/OG, public-only assets, 404 for excluded files, share/copy, daily seeded replay, storage and category mode. New CI pending; no deployment performed.
 - Added owner deployment checklist, recommended separate Workers branch instead of main to preserve GitHub Pages. No final privacy-policy approval, Cloudflare credentials/access, new verification codes, or live network inspection available. Public release gate remains; current site not modified. Next: validate V0.7G CI and owner dashboard/policy confirmations before release.

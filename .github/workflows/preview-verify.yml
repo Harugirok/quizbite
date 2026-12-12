@@ -20,7 +20,7 @@ jobs:
       - name: Static regression
         run: python tools/test.py --static-only
       - name: Build isolated preview
-        run: python tools/build_preview.py --site-url https://quizbite.example.invalid/
+        run: python tools/build_preview.py --site-url https://quizbite.example.invalid/ --output preview-test
       - name: Build Workers migration candidate
         run: |
           python tools/build_workers.py --output workers-test
