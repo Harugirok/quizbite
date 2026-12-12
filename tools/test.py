@@ -87,6 +87,22 @@ with sync_playwright() as pw:
   page.evaluate("Object.defineProperty(window,'localStorage',{value:(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})()})")
   for file in ['data.js','visuals.js','app.js']:page.add_script_tag(path=str(root/'assets'/file)) if (root/'assets'/file).exists() else None
   return page
+ # Share button regression: visible label and sufficient contrast on home and category, at mobile/desktop widths.
+ for slug in ('','science'):
+  page=load(slug)
+  for width in (390,1280):
+   page.set_viewport_size({'width':width,'height':844})
+   share=page.get_by_role('button',name='친구에게 퀴즈 공유')
+   assert share.count()==1 and share.is_visible()
+   contrast=share.evaluate(r"""el=>{
+    const s=getComputedStyle(el);
+    const lum=c=>{const v=c.match(/\\d+(?:\\.\\d+)?/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+    const a=lum(s.color),b=lum(s.backgroundColor);
+    return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+   }""")
+   assert contrast>=4.5,(slug,width,contrast)
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.close()
  page=load();assert page.locator('.tile').count()==30;assert page.locator('.mathbite-card').count()==1;page.close()
  for slug,(k,*_) in zip(slugs,cats):
   n=len(raw[k]);page=load(slug);assert page.locator('.examples details').count()==n

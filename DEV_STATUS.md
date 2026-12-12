@@ -1,3 +1,6 @@
+# V0.7F UI hotfix candidate (2026-12-12)
+- User confirmed Workers URL opens, but home share button appeared blank. Cause: hero white text inherited by ghost button on white paper background. Explicit var(--ink) for page-share ghost button, preserving behavior. Added mobile/desktop home/category browser contrast and visibility regression. No game JS, question data, URL, analytics or production branch changes. CI result pending. Workers production packaging and SEO migration remain separate tasks; no release or deployment performed here.
+
 # V0.7E — 이전 준비 1차 (2026-12-12)
 - 기존 V0.7D 개발 브랜치에서 작업. 실제 HTTPS 호스트를 명시하는 격리 미리보기 패키지 생성기, 운영 이전 체크리스트, CI 정적/Chromium 회귀 워크플로 추가. dist 미존재 조건, 생성기 실행 후 정적 검사, 공개 자산 허용 목록, 34페이지, GA 비활성화·CF beacon 제거, noindex, 소유권 파일/sitemap/ads.txt/개발 문서 제외. 운영 이전용 패키지는 아님.
 - GitHub 직접 복제 환경 DNS 제한으로 로컬 전체 테스트 미실행. CI 워크플로 추가 시 실행 상태 별도 확인. 실제 Cloudflare 프로젝트, 주소 및 정책 확정 미완료. 운영 main, 게임/문항/기존 HTML·정책 초안·광고 설정 미변경. 배포 및 SNS 게시 없음.
