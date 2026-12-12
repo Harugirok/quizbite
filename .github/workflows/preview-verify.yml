@@ -35,3 +35,10 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Browser regression
         run: python tools/test.py
+      - name: Serve actual Workers candidate locally and test
+        run: |
+          python tools/build_workers.py
+          npx --yes wrangler@4 dev --local --ip 127.0.0.1 --port 8787 > /tmp/quizbite-wrangler.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -80 /tmp/quizbite-wrangler.log' EXIT
+          python tools/test_workers_http.py
