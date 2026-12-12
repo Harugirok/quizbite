@@ -1,3 +1,6 @@
+# V0.7I operator review update (2026-12-12)
+- Prior CI 48966421188 succeeded. Owner agreed to proposed operator name, contact, inquiry deletion policy and analytics/ads off; screenshots show new host absent from Web Analytics, Logpush/Tail unavailable for static assets. Updated worker-specific draft and documented official provider sources. Marked email operational commitment confirmed; remaining flags false pending actual provider agreement/transfer and child/rights review, final policy, and deployed setting checks. No public deployment, no main/live branch change. New CI pending.
+
 # V0.7I search release preflight (2026-12-12)
 - Owner reports both new-host search ownership verifications succeeded. Both prior ownership CI runs completed successfully. Public build CI now tests every approval flag individually and explicit approval argument, supports eventual actual approval without test rewrite, and preserves actual verified Google HTML file and Naver meta in the isolated fixture. Added concrete owner decisions and dashboard checklist. No live branch changes; all review flags remain false, no search indexing, analytics or ads activated. Public site could not be fetched by current web tool; live headers/dashboard not independently verified. Policy approval and actual hosting/email conditions remain blocking; no fake confirmations.
 

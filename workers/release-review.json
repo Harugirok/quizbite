@@ -1,7 +1,7 @@
 {
   "policy_reviewed": false,
   "hosting_terms_and_transfers_confirmed": false,
-  "email_and_retention_confirmed": false,
+  "email_and_retention_confirmed": true,
   "children_and_rights_reviewed": false,
   "dashboard_analytics_and_logs_confirmed": false,
   "google_site_verification": "",
