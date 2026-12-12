@@ -79,7 +79,7 @@ def main():
             s,n=re.subn(r'<details class="metrics-settings"><summary>기본 방문 통계 안내 \(Cloudflare\)</summary>.*?</details>','<p>신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.</p>',s,flags=re.S);assert n==1
             if a.enable_web_analytics:
                 s=s.replace('신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.','Cloudflare Web Analytics 수집을 사용합니다. 자세한 내용은 개인정보 처리 안내를 확인하세요.')
-                snippet='<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"'+analytics_token+'"}\'></script>'
+                snippet='<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"'+analytics_token+'"}\'></script>'
                 assert s.count('</body>')==1
                 s=s.replace('</body>',snippet+'</body>',1)
             if not slug:s=s.replace('<head>','<head>'+''.join(tags),1)

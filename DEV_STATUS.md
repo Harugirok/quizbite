@@ -1,3 +1,6 @@
+# V0.8A new-host Web Analytics token staging (2026-12-13)
+- Owner supplied manual Cloudflare Web Analytics snippet for Quiz Bite Workers. Staged its site token in growth-config.json and matched supplied module script format. Prior growth CI 48978865398 passed; new CI checks exact fixture token/module format and analytics-off default. Actual analytics remains disabled; analytics_reviewed false and full reviewed release gate unchanged. No ads ID supplied, no ad serving. Existing production branch and main unchanged. Account-side data receipt not verified. Next: provider/transfer/privacy review before activation; AdSense eligibility and ownership ID pending.
+
 # V0.8A growth readiness (2026-12-12)
 - Owner reports new-host Google/Naver sitemaps submitted successfully; actual indexing pending. Search-only deployment CI 48977854836 succeeded. Isolated growth branch adds manual Cloudflare Web Analytics option gated by full policy review, explicit flag, actual site token and policy wording; default off. Adds optional AdSense ownership meta only, no ad script or ads.txt. Synthetic tests use temporary fixtures, never deployed. Actual site token/AdSense eligibility and review pending. Existing production branches unchanged. Quiz already links to Math Bite; Math Bite reverse link separate candidate.
 
