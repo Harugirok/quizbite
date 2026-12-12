@@ -1,3 +1,6 @@
+# V0.7I search-only release option (2026-12-12)
+- Prior CI 48974153283 passed. Separate search discoverability from fully reviewed policy release, since current site already serves anonymous quizzes. New --search-only requires explicit --accept-pending-privacy-review and agreed inquiry retention. No false legal flags changed. Real notice, verified ownership tags, 31 URLs, no analytics/ads; existing full --public gate remains. Added isolated real search-only regression. Operator must decide whether to use this mode while privacy/transfer review is pending; not a compliance determination. Existing live branch/main unchanged. No live deployment. Current external live fetch unsuccessful. New CI pending.
+
 # V0.7I operator review update (2026-12-12)
 - Prior CI 48966421188 succeeded. Owner agreed to proposed operator name, contact, inquiry deletion policy and analytics/ads off; screenshots show new host absent from Web Analytics, Logpush/Tail unavailable for static assets. Updated worker-specific draft and documented official provider sources. Marked email operational commitment confirmed; remaining flags false pending actual provider agreement/transfer and child/rights review, final policy, and deployed setting checks. No public deployment, no main/live branch change. New CI pending.
 

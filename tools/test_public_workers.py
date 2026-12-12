@@ -8,6 +8,34 @@ class Meta(HTMLParser):
     def __init__(self,s):super().__init__();self.a=[];self.feed(s)
     def handle_starttag(self,t,a):
         if t in ('meta','link'):self.a.append(dict(a))
+# Actual search-only build uses the real notice and verification identifiers, not a fixture.
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp)/'repo';root.mkdir()
+    for name in ('tools','assets','about','privacy','contact','workers'):
+        shutil.copytree(ROOT/name,root/name)
+    shutil.copy2(ROOT/'google3825b8491fd9dce4.html',root/'google3825b8491fd9dce4.html')
+    cmd=[sys.executable,str(root/'tools/build_workers.py'),'--search-only']
+    r=subprocess.run(cmd,capture_output=True,text=True)
+    assert r.returncode!=0 and 'explicit operator acknowledgement' in r.stderr
+    subprocess.run(cmd+['--accept-pending-privacy-review'],check=True)
+    dist=root/'dist'
+    urls=[e.text for e in ET.parse(dist/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+    assert len(urls)==len(set(urls))==31
+    assert not (dist/'_headers').exists()
+    assert (dist/'robots.txt').read_text(encoding='utf-8')=='User-agent: *\nAllow: /\nSitemap: '+SITE+'sitemap.xml\n'
+    assert (dist/'google3825b8491fd9dce4.html').read_text(encoding='utf-8').strip()=='google-site-verification: google3825b8491fd9dce4.html'
+    for url in urls:
+        assert url.startswith(SITE)
+        s=(dist/url[len(SITE):]/'index.html').read_text(encoding='utf-8')
+        m=Meta(s).a
+        assert [a['href'] for a in m if a.get('rel')=='canonical']==[url]
+        assert not any(a.get('name')=='robots' and 'noindex' in a.get('content','') for a in m)
+        assert 'beacon.min.js' not in s
+        assert ('naver-site-verification' in s)==(url==SITE)
+    assert (dist/'privacy/index.html').read_bytes()==(root/'workers/privacy.html').read_bytes()
+    assert "https=false" in (dist/'assets/app.js').read_text(encoding='utf-8')
+    assert not any((dist/x).exists() for x in ('workers','tools','ads.txt'))
+    print('PASS: real search-only package, 31 indexable routes, acknowledged review, analytics off')
 with tempfile.TemporaryDirectory() as tmp:
     root=pathlib.Path(tmp)/'repo';root.mkdir()
     for name in ('tools','assets','about','privacy','contact','workers'):
