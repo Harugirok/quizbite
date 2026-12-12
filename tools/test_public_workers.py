@@ -15,16 +15,28 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copy2(ROOT/'google3825b8491fd9dce4.html',root/'google3825b8491fd9dce4.html')
     cfg=root/'workers/release-review.json'
     review=json.loads(cfg.read_text(encoding='utf-8'))
-    assert review['policy_reviewed'] is False, 'Remove synthetic review test when final review is approved'
+    # This synthetic regression remains valid after actual operator approval.
     for key,val in review.items():
         if isinstance(val,bool):review[key]=True
-    review['google_site_verification']='TEST_ONLY_GOOGLE_123456'
-    review['naver_site_verification']='TEST_ONLY_NAVER_123456'
+    # Use the actual already verified ownership markers, never publish a fixture.
+    assert review['naver_site_verification']
+    assert not review['google_site_verification'] # Google uses an HTML file
     cfg.write_text(json.dumps(review),encoding='utf-8')
     # Synthetic approval and notice exist solely inside the temporary copy.
     policy=root/'workers/privacy.html'
     policy.write_text('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>TEST FIXTURE</title></head><body><h1>TEST FIXTURE — NOT FOR PUBLICATION</h1><a href="../">Home</a></body></html>',encoding='utf-8')
-    subprocess.run([sys.executable,str(root/'tools/build_workers.py'),'--public','--policy-reviewed'],check=True)
+    command=[sys.executable,str(root/'tools/build_workers.py'),'--public','--policy-reviewed']
+    # Independently verify each approval flag fails closed, even with a non-draft fixture.
+    for key,value in review.items():
+        if isinstance(value,bool):
+            cfg.write_text(json.dumps(dict(review,**{key:False})),encoding='utf-8')
+            r=subprocess.run(command,capture_output=True,text=True)
+            assert r.returncode!=0 and 'Public release blocked' in r.stderr,key
+            assert not (root/'dist').exists(),key
+    cfg.write_text(json.dumps(review),encoding='utf-8')
+    r=subprocess.run(command[:-1],capture_output=True,text=True)
+    assert r.returncode!=0 and 'Public release blocked' in r.stderr
+    subprocess.run(command,check=True)
     dist=root/'dist'
     urls=[e.text for e in ET.parse(dist/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     assert len(urls)==len(set(urls))==31
@@ -42,10 +54,10 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not any(a.get('name')=='robots' and 'noindex' in a.get('content','') for a in m)
         for key in ('google_site_verification','naver_site_verification'):
             tags=[a['content'] for a in m if a.get('name')==key.replace('_','-')]
-            assert tags==([review[key]] if url==SITE else []),(url,key)
+            assert tags==([review[key]] if url==SITE and review[key] else []),(url,key)
         assert 'beacon.min.js' not in s
     assert 'TEST FIXTURE' in (dist/'privacy/index.html').read_text(encoding='utf-8')
     assert len(list(dist.rglob('index.html')))==34
     assert not any((dist/x).exists() for x in ('workers','tools','ads.txt'))
     assert "https=false" in (dist/'assets/app.js').read_text(encoding='utf-8')
-print('PASS: synthetic public build only; 31 sitemap URLs, no global noindex, canonical/OG, exact test ownership tags, analytics off; fixture discarded')
+print('PASS: synthetic public build only; 31 sitemap URLs, no global noindex, canonical/OG, exact existing ownership tags, analytics off; fixture discarded')

@@ -1,3 +1,6 @@
+# V0.7I search release preflight (2026-12-12)
+- Owner reports both new-host search ownership verifications succeeded. Both prior ownership CI runs completed successfully. Public build CI now tests every approval flag individually and explicit approval argument, supports eventual actual approval without test rewrite, and preserves actual verified Google HTML file and Naver meta in the isolated fixture. Added concrete owner decisions and dashboard checklist. No live branch changes; all review flags remain false, no search indexing, analytics or ads activated. Public site could not be fetched by current web tool; live headers/dashboard not independently verified. Policy approval and actual hosting/email conditions remain blocking; no fake confirmations.
+
 # Ownership verification (2026-12-12)
 - Owner provided Naver meta tag and Google HTML verification file for new Workers URL. Uploaded Google content matches existing repository file; explicitly allowlist that exact file in Workers package, and place Naver tag on homepage. Local HTTP tests check both. Preserve noindex, analytics off, public release gate and existing game files. Active Workers development branch may auto-deploy on push; dashboard result and external verification remain unconfirmed. Main unchanged.
 

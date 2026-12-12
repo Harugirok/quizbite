@@ -27,9 +27,16 @@ jobs:
           python tools/build_workers.py --output workers-test
           test -f workers-test/_headers
           test ! -f workers-test/sitemap.xml
-          if python tools/build_workers.py --public --policy-reviewed --output public-test; then
-            echo "Unexpected public build while policy draft remains"; exit 1
-          fi
+          python - <<'PY'
+          import json, subprocess, sys
+          cfg=json.load(open('workers/release-review.json'))
+          approved=all(v for v in cfg.values() if isinstance(v,bool))
+          r=subprocess.run([sys.executable,'tools/build_workers.py','--public','--policy-reviewed','--output','public-test'],capture_output=True,text=True)
+          if approved:
+              assert r.returncode==0,r.stderr
+          else:
+              assert r.returncode!=0 and 'Public release blocked' in r.stderr,r.stderr
+          PY
       - name: Public SEO build regression (disposable fixture)
         run: python tools/test_public_workers.py
       - name: Install browser test dependencies
