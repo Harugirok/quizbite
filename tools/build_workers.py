@@ -41,10 +41,10 @@ def main():
         p.error('Search-only release requires explicit operator acknowledgement and agreed inquiry retention')
     if a.accept_pending_privacy_review and not a.search_only:p.error('Acknowledgement is only for search-only mode')
     metrics=json.loads((ROOT/'workers/growth-config.json').read_text(encoding='utf-8'))
-    token=metrics['cloudflare_web_analytics_token']; ads=metrics['adsense_verification_id']
-    if token and not re.fullmatch(r'[a-fA-F0-9]{32}',token):p.error('Invalid Web Analytics site token')
+    analytics_token=metrics['cloudflare_web_analytics_token']; ads=metrics['adsense_verification_id']
+    if analytics_token and not re.fullmatch(r'[a-fA-F0-9]{32}',analytics_token):p.error('Invalid Web Analytics site token')
     if ads and not re.fullmatch(r'ca-pub-[0-9]{16}',ads):p.error('Invalid AdSense verification ID')
-    if a.enable_web_analytics and (not a.public or metrics['analytics_reviewed'] is not True or not token or 'Cloudflare Web Analytics 수집을 사용합니다' not in policy):
+    if a.enable_web_analytics and (not a.public or metrics['analytics_reviewed'] is not True or not analytics_token or 'Cloudflare Web Analytics 수집을 사용합니다' not in policy):
         p.error('Analytics requires full reviewed release, site token and updated policy')
     indexable=a.public or a.search_only
     tags=[]
@@ -79,7 +79,7 @@ def main():
             s,n=re.subn(r'<details class="metrics-settings"><summary>기본 방문 통계 안내 \(Cloudflare\)</summary>.*?</details>','<p>신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.</p>',s,flags=re.S);assert n==1
             if a.enable_web_analytics:
                 s=s.replace('신규 호스트 방문 통계는 설정 검증 전까지 비활성화되어 있습니다.','Cloudflare Web Analytics 수집을 사용합니다. 자세한 내용은 개인정보 처리 안내를 확인하세요.')
-                snippet='<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"'+token+'"}\'></script>'
+                snippet='<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"'+analytics_token+'"}\'></script>'
                 assert s.count('</body>')==1
                 s=s.replace('</body>',snippet+'</body>',1)
             if not slug:s=s.replace('<head>','<head>'+''.join(tags),1)

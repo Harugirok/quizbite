@@ -114,6 +114,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for f in files:
         s=f.read_text(encoding='utf-8')
         assert s.count('beacon.min.js')==(0 if f.parent.name in ('about','privacy','contact') else 1)
+        if 'beacon.min.js' in s:assert ('"token":"'+'a'*32+'"') in s
         assert 'pagead2.googlesyndication.com' not in s
         assert ('google-adsense-account' in s)==(f==d/'index.html')
     assert not (d/'ads.txt').exists()
