@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - develop/v0.7d-ads-readiness
+      - release/v0.7h-search-readiness
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +30,8 @@ jobs:
           if python tools/build_workers.py --public --policy-reviewed --output public-test; then
             echo "Unexpected public build while policy draft remains"; exit 1
           fi
+      - name: Public SEO build regression (disposable fixture)
+        run: python tools/test_public_workers.py
       - name: Install browser test dependencies
         run: |
           python -m pip install playwright

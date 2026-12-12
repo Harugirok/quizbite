@@ -1,3 +1,7 @@
+# V0.7H search release preparation (2026-12-12)
+- V0.7G CI 48956213049 completed success; owner reports live functionality works. Separate release branch to avoid automatic deploy from existing Workers branch. Worker-specific privacy draft and explicit review config, optional ownership meta tags, observability disabled in candidate config, public SEO build fixture regression isolated from live deployment. All actual review flags false and verification values empty. Existing main, live development branch, questions and app unchanged. Actual Cloudflare/Google/Naver dashboard and live response not verified in this environment. New CI pending.
+- Next: confirm owner email/retention/rights, hosting/transfers/child requirements and Cloudflare settings; finalize policy, add actual verification tags, approve release and verify live indexability before sitemap submission. No advertising/analytics activation.
+
 # V0.7G CI correction (2026-12-12)
 - Run 48955943885: static, preview, migration package, 1000/1000 browser regression passed. Final Wrangler smoke step stopped before launch because preview build already created dist. Use preview-test instead; dist remains reserved for Workers HTTP smoke. No runtime or site asset changes. Owner reports Cloudflare settings changed; actual deployment and new CI results not yet confirmed. Candidate remains noindex, analytics off; public release blocked until final policy review. Main unchanged.
 
